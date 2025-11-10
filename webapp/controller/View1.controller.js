@@ -4,15 +4,172 @@ sap.ui.define([
 	"sap/ui/Device",
 	"sap/ui/core/util/File",
 	"sap/base/Log",
-	"sap/ui/model/odata/v2/ODataModel"
-], (MessageToast, Controller, Device,File,Log,ODataModel ) => {
+	"sap/ui/model/odata/v2/ODataModel",
+	"sap/ui/core/Fragment",
+	"sap/m/ViewSettingsFilterItem",
+	"sap/m/ViewSettingsItem",
+	"sap/ui/model/Filter",
+	"sap/ui/model/Sorter"
+], (MessageToast, Controller, Device,File,Log,ODataModel, Fragment, ViewSettingsFilterItem, ViewSettingsItem, Filter, Sorter ) => {
     "use strict";
 
     return Controller.extend("project3.controller.View1", {
         onInit() {
 			var oModel = new sap.ui.model.json.JSONModel();
 			this._fileData = null; // store selected file data
+			this._mDialogs = {};
         },
+		// Opens View Settings Dialog on Filter page
+handleOpenDialogSort: function() {
+  this._openDialog("MainFilter", "sort", this._presetSettingsItems);
+},
+// Opens View Settings Dialog on Filter page
+handleOpenDialogFilter: function() {
+  this._openDialog("MainFilter", "filter", this._presetSettingsItems);
+},
+// Opens View Settings Dialog on Filter page
+handleOpenDialogGroup: function() {
+  this._openDialog("MainFilter", "group", this._presetSettingsItems);
+},
+_openDialog: function(sName, sPage, fInit) {
+    let oView = this.getView(),
+        oThis = this;
+        debugger;
+    // creates requested dialog if not yet created
+    if (!this._mDialogs[sName]) {
+        this._mDialogs[sName] = Fragment.load({
+            id: oView.getId(),
+            name: "project3.view." + sName,
+            controller: this
+        }).then(function(oDialog) {
+            oView.addDependent(oDialog);
+            if (fInit) {
+                fInit(oDialog, oThis);
+            }
+            return oDialog;
+        });
+    }
+    this._mDialogs[sName].then(function(oDialog) {
+		debugger;
+        oDialog.open(sPage); // opens the requested dialog page
+    });
+},
+_presetSettingsItems: function(oDialog, oThis) {
+    oThis._presetFiltersInit(oDialog, oThis);
+    oThis._presetSortsInit(oDialog, oThis);
+    oThis._presetGroupsInit(oDialog, oThis);
+},
+_presetFiltersInit: function(oDialog, oThis) {
+        debugger;
+	let oDialogParent = oDialog.getParent(),
+        oModelData = oDialogParent.getController().getView().getModel("aribaModel").getData(),
+        oTable = oDialogParent.byId("aribaTable"),
+        oColumns = oTable.getColumns();
+    // Loop every column of the table
+    oColumns.forEach(column => {
+        let columnId = column.getId().split("--")[2], // Get column ID (JSON Property)
+            oColumnItems = oModelData.results.map(oItem => oItem[columnId]), // Use column ID as JSON property (Here's the magic !)
+            oUniqueItems = oColumnItems.filter((value, index, array) => array.indexOf(value) === index), // Get all unique values for this column
+            oUniqueFilterItems = oUniqueItems.map(oItem => new ViewSettingsItem({ // Convert unique values into ViewSettingsItem objects.
+                text: oItem,
+                key: columnId + "___" + "EQ___" + oItem // JSON property = Unique value
+            }));
+        // Set this values as selectable on the filter list
+        oDialog.addFilterItem(new ViewSettingsFilterItem({
+            key: columnId, // ID of the column && JSON property
+            text: column.getAggregation("header").getProperty("text"), // Filter Name -> Column Text
+            items: oUniqueFilterItems // Set of possible values of the filter
+        }));
+    })
+},
+
+_presetSortsInit: function(oDialog, oThis) {
+    let oDialogParent = oDialog.getParent(),
+        oTable = oDialogParent.byId("aribaTable"),
+        oColumns = oTable.getColumns();
+    // Loop every column of the table
+    oColumns.forEach(column => {
+        let columnId = column.getId().split("--")[2]; // Get column ID (JSON Property)
+        oDialog.addSortItem(new ViewSettingsItem({ // Convert column ID into ViewSettingsItem objects.
+            key: columnId, // Key -> JSON Property
+            text: column.getAggregation("header").getProperty("text"),
+        }));
+    })
+},
+_presetGroupsInit: function(oDialog, oThis) {
+    let oDialogParent = oDialog.getParent(),
+        oTable = oDialogParent.byId("aribaTable"),
+        oColumns = oTable.getColumns();
+
+    this.mGroupFunctions = {};
+    // Loop every column of the table
+    oColumns.forEach(column => {
+        let columnId = column.getId().split("--")[2]; // Get column ID (JSON Property)
+        oDialog.addGroupItem(new ViewSettingsItem({ // Convert column ID into ViewSettingsItem objects.
+            key: columnId, // ID of the column && JSON property
+            text: column.getAggregation("header").getProperty("text") // Filter Name -> Column Text
+        }));
+        // Set group functions
+        let groupFn = function(oContext) {
+            var name = oContext.getProperty(columnId);
+            return {
+                key: name, // ID of the column && JSON property
+                text: name // Filter Name -> Column Text
+            };
+        }
+        this.mGroupFunctions[columnId] = {};
+        this.mGroupFunctions[columnId] = groupFn;
+    });
+},
+handleConfirm: function(oEvent) {
+    let oTable = this.byId("aribaTable"),
+        mParams = oEvent.getParameters(),
+        oBinding = oTable.getBinding("items"),
+        aFilters = [],
+        sPath,
+        bDescending,
+        aSorters = [],
+        vGroup,
+        aGroups = [];
+        debugger;
+    // Filtering
+    if (mParams.filterItems) {
+        mParams.filterItems.forEach(function(oItem) {
+            let aSplit = oItem.getKey().split("___"),
+                sPath = aSplit[0],
+                sOperator = aSplit[1],
+                sValue1 = aSplit[2],
+                sValue2 = aSplit[3],
+                oFilter = new Filter(sPath, sOperator, sValue1, sValue2);
+            aFilters.push(oFilter);
+        });
+        // apply filter settings
+        oBinding.filter(aFilters);
+        // update filter bar
+        this.byId("FilterBar").setVisible(aFilters.length > 0);
+        this.byId("FilterLabel").setText(mParams.filterString);
+    }
+    // Sorting
+    if (mParams.sortItem) {
+        sPath = mParams.sortItem.getKey();
+        bDescending = mParams.sortDescending;
+        aSorters.push(new Sorter(sPath, bDescending));
+        // apply the selected sort and group settings
+        oBinding.sort(aSorters);
+    }
+    // Grouping
+    if (mParams.groupItem) {
+        sPath = mParams.groupItem.getKey();
+        bDescending = mParams.groupDescending;
+        vGroup = this.mGroupFunctions[sPath];
+        aGroups.push(new Sorter(sPath, bDescending, vGroup));
+        // apply the selected group settings
+        oBinding.sort(aGroups);
+    } else if (this.groupReset) {
+        oBinding.sort();
+        this.groupReset = false;
+    }
+},
     	onPressNavToDetail: function () {
 			this.getSplitAppObj().to(this.createId("detailDetail"));
 		},

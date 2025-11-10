@@ -107,22 +107,29 @@
 				title="Monitor Queue"
 				backgroundDesign= "Solid">
 		<VBox class="sapUiSmallMargin">
-<Table id="aribaTable" items="{aribaModel>/results}">
+<Table id="aribaTable" growing="true" growingThreshold="1000" items="{aribaModel>/results}">
+	<infoToolbar>
+		<OverflowToolbar id="FilterBar" design="Solid"  visible="false">
+			<Text id="FilterLabel" />
+		</OverflowToolbar>
+	</infoToolbar>
     <headerToolbar>
-        <Toolbar>
-            <Title text="Persistent Queue Data" />
-            <ToolbarSpacer />
-            <SearchField width="20%" liveChange="onSearch" />
-            <Button icon="sap-icon://excel-attachment" press="onExportExcel" />
-        </Toolbar>
+		<OverflowToolbar>
+		    <Title text="Persistent Queue Data" />
+			<ToolbarSpacer />
+			<OverflowToolbarButton text="Sort" type="Transparent" icon="sap-icon://sort" iconFirst="true" width="auto" enabled="true" visible="true" iconDensityAware="false" press="handleOpenDialogSort" />
+			<OverflowToolbarButton text="Filter" type="Transparent" icon="sap-icon://filter" iconFirst="true" width="auto" enabled="true" visible="true" iconDensityAware="false" press="handleOpenDialogFilter" />
+			<OverflowToolbarButton text="Group" type="Transparent" icon="sap-icon://group-2" iconFirst="true" width="auto" enabled="true" visible="true" iconDensityAware="false" press="handleOpenDialogGroup" />
+		    <Button icon="sap-icon://excel-attachment" press="onExportExcel" />
+		</OverflowToolbar>		
     </headerToolbar>
     <columns>
-        <Column><Text text="Data Source" /></Column>
-        <Column><Text text="API" /></Column>
-        <Column><Text text="Repository Item" /></Column>
-        <Column><Text text="Status" /></Column>
-        <Column><Text text="Updated Timestamp" /></Column>
-        <Column><Text text="Delta Period" /></Column>
+        <Column id ="dataSource"><Text text="Data Source" /></Column>
+        <Column id ="api"><Text text="API" /></Column>
+        <Column id ="repositoryItem"><Text text="Repository Item" /></Column>
+        <Column id ="status"><Text text="Status" /></Column>
+        <Column id ="updatedTimestamp"><Text text="Updated Timestamp" /></Column>
+        <Column id ="deltaPeriod"><Text text="Delta Period" /></Column>
     </columns>
     <items>
         <ColumnListItem>
