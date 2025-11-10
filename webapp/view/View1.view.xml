@@ -1,0 +1,161 @@
+<mvc:View controllerName="project3.controller.View1"
+   xmlns:mvc="sap.ui.core.mvc"
+    xmlns:u="sap.ui.unified"
+    xmlns:l="sap.ui.layout"
+	xmlns:f="sap.ui.layout.form"
+	xmlns:smartFilterBar="sap.ui.comp.smartfilterbar"
+	xmlns:smartTable="sap.ui.comp.smarttable"
+	xmlns:Table="sap.m.Table"
+    xmlns="sap.m"
+    xmlns:custom="http://schemas.sap.com/sapui5/extension/sap.ui.core.CustomData/1">
+	<SplitApp
+		id="SplitAppDemo"
+		initialDetail="detail"
+		initialMaster="master">
+		<detailPages>
+			<Page
+				id="detail"
+				title="Resource Configuration File"
+				backgroundDesign= "Solid">
+		    <l:VerticalLayout>
+            <Button text="Download Current Resource Configuration File" press="onDownload" />
+            <u:FileUploader
+			id="fileUploader"
+			name="myFileUpload"
+			uploadUrl="upload/"
+			tooltip="Upload your file to the local server"
+            placeholder="Choose a file for Upload..."
+			change="handleValueChange"
+			typeMissmatch="handleTypeMissmatch"
+			fileType="txt,json"
+			uploadComplete="handleUploadComplete"/>
+		<Button
+			text="Upload File"
+			press="handleUploadPress"/> 
+            </l:VerticalLayout>
+			</Page>
+			<Page
+				id="detailDetail"
+				title="PersistenQueue"
+				backgroundDesign= "Solid"
+				showNavButton="true"
+				navButtonPress=".onPressDetailBack">
+				<VBox class="sapUiSmallMargin">
+                    <Button text="Download Current Persisten Queue" press="onDqueue" />
+                    <Button text="Get Persistent Query Queue Lock" press="onDqueuelk" />
+                    <Button text="Unlock Persistent Query Queue Lock" press="onDqueuelk" />
+				</VBox>
+			</Page>
+			<Page
+				id="detail2"
+				title="Data Scheduler"
+				backgroundDesign= "Solid"
+				showNavButton="true"
+				navButtonPress=".onPressDetailBack">
+				<f:SimpleForm id="SimpleFormChange354"
+			editable="true"
+			layout="ResponsiveGridLayout"
+			title="Data Scheduler"
+			labelSpanXL="3"
+			labelSpanL="3"
+			labelSpanM="3"
+			labelSpanS="12"
+			adjustLabelSpan="false"
+			emptySpanXL="4"
+			emptySpanL="4"
+			emptySpanM="4"
+			emptySpanS="0"
+			columnsXL="1"
+			columnsL="1"
+			columnsM="1"
+			singleContainerFullSize="false" >
+			<f:content>
+				<Label text="Delta Period (h)" />
+				<Input/>
+				<Label text="Enter Data Source" />
+				<Input/>
+				<Label text="Extraction From Timestamp (YYYY-MM-DDThh:mm:ss)" />
+				<DateTimePicker    id="fromTimestamp"    valueFormat="yyyy-MM-dd'T'HH:mm:ss"
+                     displayFormat="yyyy-MM-dd'T'HH:mm:ss" />
+				<Label text="Extraction To TimeStamp (YYYY-MM-DDThh:mm:ss)" />
+				<DateTimePicker    id="toTimestamp"    valueFormat="yyyy-MM-dd'T'HH:mm:ss"
+                     displayFormat="yyyy-MM-dd'T'HH:mm:ss" />
+				<Label text="Retry Queue ID List" />
+				<Input/>
+				<Label text="Scope" />
+				<Input/>
+                <Label text="Mode" />
+				<RadioButtonGroup columns="1" width="500px" class="sapUiMediumMarginBottom" select=".onPressModeBtn">
+						<RadioButton id="RB1-1" text="initialization" selected="true"/>
+						<RadioButton id="RB1-2" text="initial" />
+						<RadioButton id="RB1-3" text="delta" />
+						<RadioButton id="RB1-4" text="range" />
+				</RadioButtonGroup>
+			</f:content>
+		</f:SimpleForm>	
+		<footer>
+			<OverflowToolbar id="otbFooter">
+				<ToolbarSpacer/>
+				<Button type="Accept" text="Schedule Job">
+					<layoutData><OverflowToolbarLayoutData priority="NeverOverflow" /></layoutData>
+				</Button>
+			</OverflowToolbar>
+			</footer>
+			</Page>
+			<Page
+				id="detail3"
+				title="Monitor Queue"
+				backgroundDesign= "Solid">
+		<VBox class="sapUiSmallMargin">
+<Table id="aribaTable" items="{aribaModel>/results}">
+    <headerToolbar>
+        <Toolbar>
+            <Title text="Persistent Queue Data" />
+            <ToolbarSpacer />
+            <SearchField width="20%" liveChange="onSearch" />
+            <Button icon="sap-icon://excel-attachment" press="onExportExcel" />
+        </Toolbar>
+    </headerToolbar>
+    <columns>
+        <Column><Text text="Data Source" /></Column>
+        <Column><Text text="API" /></Column>
+        <Column><Text text="Repository Item" /></Column>
+        <Column><Text text="Status" /></Column>
+        <Column><Text text="Updated Timestamp" /></Column>
+        <Column><Text text="Delta Period" /></Column>
+    </columns>
+    <items>
+        <ColumnListItem>
+            <cells>
+                <Text text="{aribaModel>dataSource}" />
+                <Text text="{aribaModel>api}" />
+                <Text text="{aribaModel>repositoryItem}" />
+                <Text text="{aribaModel>status}" />
+                <Text text="{aribaModel>updatedTimestamp}" />
+                <Text text="{aribaModel>deltaPeriod}" />
+            </cells>
+        </ColumnListItem>
+    </items>
+  </Table>	
+    </VBox>	
+			</Page>			
+		</detailPages>
+		<masterPages>
+			<Page
+				id="master"
+				title="Activities"
+				backgroundDesign="List"
+				showNavButton="false"
+				navButtonPress=".onPressMasterBack">
+				<List itemPress=".onListItemPress">
+					<items>
+						<StandardListItem title="Resource Configuration File" type="Active" custom:to="detail" />
+						<StandardListItem title="Persistent Queue" type="Active" custom:to="detailDetail" />
+						<StandardListItem title="Data Scheduler" type="Active" custom:to="detail2" />
+						<StandardListItem title="Monitor Queue" type="Active" custom:to="detail3" />			
+					</items>
+				</List>
+			</Page>
+		</masterPages>
+	</SplitApp>
+    </mvc:View>

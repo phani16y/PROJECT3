@@ -1,0 +1,12 @@
+<mvc:View controllerName="project3.controller.App"
+    displayBlock="true"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m">
+   <Shell id="shell">
+    <App id="app">
+    <pages>
+        <mvc:XMLView id="v1" viewName="project3.view.View1"/>
+    </pages>
+    </App>
+    </Shell>
+</mvc:View>
