@@ -1,7 +1,49 @@
 {
-  "xsappname": "project3",
+  "xsappname": "project3-dev",
   "tenant-mode": "dedicated",
   "description": "Security profile of called application",
-  "scopes": [],
-  "role-templates": []
+  "scopes": [
+    {
+      "name":"$XSAPPNAME.Admin",
+      "description":"Admin Role"
+    },
+    {
+      "name":"$XSAPPNAME.Display",
+      "description":"Display Role"
+    }
+
+
+  ],
+  "role-templates": [
+    {
+      "name":"AdminRoleTemplate",
+      "description":"Admin Role template",
+       "scope-references":[
+           "$XSAPPNAME.Admin"
+       ]
+    },
+   {
+      "name":"DisplayRoleTemplate",
+      "description":"Display Role template",
+       "scope-references":[
+           "$XSAPPNAME.Display"
+       ]
+    }    
+  ],
+   "role-collections": [
+    {
+      "name": "project3_Admin",
+      "description": "Administrator role collection for project3",
+      "role-template-references": [
+        "$XSAPPNAME.AdminRoleTemplate"
+      ]
+    },
+    {
+      "name": "project3_Display",
+      "description": "Display role collection for project3",
+      "role-template-references": [
+        "$XSAPPNAME.DisplayRoleTemplate"
+      ]
+    }
+  ] 
 }

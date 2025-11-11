@@ -71,9 +71,10 @@
 			singleContainerFullSize="false" >
 			<f:content>
 				<Label text="Delta Period (h)" />
-				<Input/>
-				<Label text="Enter Data Source" />
-				<Input/>
+				<Input id ="DP"/>
+				<Label text="Enter Data Source"  />
+				<Input id ="DS"  description= "Replace {Realm} in SAPAribaRealm_{Realm} as per config. Enter one value per scheduler deployment" 
+				          class="sapUiSmallMarginBottom" />
 				<Label text="Extraction From Timestamp (YYYY-MM-DDThh:mm:ss)" />
 				<DateTimePicker    id="fromTimestamp"    valueFormat="yyyy-MM-dd'T'HH:mm:ss"
                      displayFormat="yyyy-MM-dd'T'HH:mm:ss" />
@@ -81,11 +82,11 @@
 				<DateTimePicker    id="toTimestamp"    valueFormat="yyyy-MM-dd'T'HH:mm:ss"
                      displayFormat="yyyy-MM-dd'T'HH:mm:ss" />
 				<Label text="Retry Queue ID List" />
-				<Input/>
+				<Input id ="RQ"/>
 				<Label text="Scope" />
-				<Input/>
+				<Input  id ="SC" />
                 <Label text="Mode" />
-				<RadioButtonGroup columns="1" width="500px" class="sapUiMediumMarginBottom" select=".onPressModeBtn">
+				<RadioButtonGroup id = "RB" columns="1" width="500px" class="sapUiMediumMarginBottom" select=".onPressModeBtn">
 						<RadioButton id="RB1-1" text="initialization" selected="true"/>
 						<RadioButton id="RB1-2" text="initial" />
 						<RadioButton id="RB1-3" text="delta" />

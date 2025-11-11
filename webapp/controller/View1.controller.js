@@ -15,7 +15,16 @@ sap.ui.define([
 
     return Controller.extend("project3.controller.View1", {
         onInit() {
-			var oModel = new sap.ui.model.json.JSONModel();
+            //user info
+            var oUserModel = this.getOwnerComponent().getModel("currentUser");
+            //check roles
+            if (oUserModel) {
+             var oUserData = oUserModel.getData();   
+             var aRoles = oUserModel.getProperty("/roles") || [];
+            // var oButton = this.byId("adminButton");
+             }
+	
+          var oModel = new sap.ui.model.json.JSONModel();
 			this._fileData = null; // store selected file data
 			this._mDialogs = {};
         },
