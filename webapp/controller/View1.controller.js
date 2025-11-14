@@ -16,14 +16,25 @@ sap.ui.define([
     return Controller.extend("project3.controller.View1", {
         onInit() {
             //user info
+            debugger;
+            console.log("user loaded View");
             var oUserModel = this.getOwnerComponent().getModel("currentUser");
             //check roles
-            if (oUserModel) {
+            oUserModel.dataLoaded().then(() => {
+             console.log("user loaded",oUserModel);   
              var oUserData = oUserModel.getData();   
-             var aRoles = oUserModel.getProperty("/roles") || [];
-            // var oButton = this.byId("adminButton");
+             var aScopes = oUserModel.getProperty("/scopes") || [];
+             //var oButton = this.byId("bupload");
+             var bHasAdmin = aScopes.some(function(scope){
+                 return scope.endsWith(".Admin");
+                });
+             // enable only if user has role
+             this.byId("bupload").setEnabled(bHasAdmin);  
+             this.byId("bLock").setEnabled(bHasAdmin);
+             this.byId("bUlock").setEnabled(bHasAdmin);    
+             this.byId("fileUploader").setEnabled(bHasAdmin); 
              }
-	
+            );	
           var oModel = new sap.ui.model.json.JSONModel();
 			this._fileData = null; // store selected file data
 			this._mDialogs = {};
@@ -204,7 +215,7 @@ handleConfirm: function(oEvent) {
 			}
 		},
 		onDqueue:function (oEvent) {
-			var sPath = "/http/PersistenQueue/Read1";
+			var sPath = "cpi/http/PersistenQueue/Read1";
 			var xurl =  this.getOwnerComponent().getManifestObject().resolveUri(sPath);
 			var that = this; // preserve context for success callback
 			debugger;
@@ -256,7 +267,27 @@ handleConfirm: function(oEvent) {
              var fType= "text/plain";
 			 var sPath = "/http/Data/Readconfig";
             var fContent ;// "test data" ; //data.Filecontent;
-			var xurl =  this.getOwnerComponent().getManifestObject().resolveUri(sPath);
+			//var xurl =  this.getOwnerComponent().getManifestObject().resolveUri(sPath);
+            var xurl = "cpi/http/Data/Readconfig";
+             //
+                const myHeaders = new Headers();
+                myHeaders.append("Content-Type", "application/json");
+
+             /*     const requestOptions = {
+                    method: 'POST',
+                    headers: myHeaders,
+                    redirect: 'follow'
+                  };
+
+                  // eslint-disable-next-line prefer-template
+                   const sUrl = this.getOwnerComponent().getManifestObject()._oBaseUri._string + "cpi/http/Data/Readconfig";
+                  fetch( sUrl , requestOptions).then( response => response.json() ).then( result => {
+
+                    const oModel = new JSONModel({ item: result });
+                    this.getView().setModel(oModel);
+                  }).catch( err => ( Log.info(err))); */
+
+                 //
 			debugger;
 			 $.ajax({
                     type: "POST",
@@ -275,6 +306,7 @@ handleConfirm: function(oEvent) {
                         alert("File saved successfully!");
                     }
 					});
+        
 		 debugger;
 		//sap.ui.core.util.File.save(fContent, fName, "txt", fType);	
 		//File.save("Some content", "TestFile", "txt", "text/plain", "utf-8");

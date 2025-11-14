@@ -3,6 +3,13 @@
   "authenticationMethod": "route",
   "routes": [
     {
+      "source": "^/cpi/(.*)$",
+      "target": "/$1",
+      "authenticationType": "xsuaa",
+      "csrfProtection": false,
+      "destination": "CPI"
+    },    
+    {
       "source": "^/http/Data/Readconfig/(.*)$",
       "target": "/http/Data/Readconfig/$1",
       "destination": "CPI",
@@ -17,9 +24,11 @@
       "csrfProtection": false
     },
     {
-            "source": "^/user-api(.*)",
-            "target": "$1",
-            "service": "sap-approuter-userapi"
+      "source": "^/user-api(.*)",
+      "target": "$1",
+      "service": "sap-approuter-userapi",
+       "authenticationType": "xsuaa",
+       "csrfProtection": false
     },
     {
       "source": "^/resources/(.*)$",

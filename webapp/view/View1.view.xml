@@ -20,7 +20,7 @@
 		    <l:VerticalLayout>
             <Button text="Download Current Resource Configuration File" press="onDownload" />
             <u:FileUploader
-			id="fileUploader"
+			id="fileUploader" 
 			name="myFileUpload"
 			uploadUrl="upload/"
 			tooltip="Upload your file to the local server"
@@ -29,7 +29,7 @@
 			typeMissmatch="handleTypeMissmatch"
 			fileType="txt,json"
 			uploadComplete="handleUploadComplete"/>
-		<Button
+		<Button id = "bupload"
 			text="Upload File"
 			press="handleUploadPress"/> 
             </l:VerticalLayout>
@@ -42,8 +42,8 @@
 				navButtonPress=".onPressDetailBack">
 				<VBox class="sapUiSmallMargin">
                     <Button text="Download Current Persisten Queue" press="onDqueue" />
-                    <Button text="Get Persistent Query Queue Lock" press="onDqueuelk" />
-                    <Button text="Unlock Persistent Query Queue Lock" press="onDqueuelk" />
+                    <Button id = "bLock" text="Get Persistent Query Queue Lock" press="onDqueuelk" />
+                    <Button id = "bUlock" text="Unlock Persistent Query Queue Lock" press="onDqueuelk" />
 				</VBox>
 			</Page>
 			<Page
